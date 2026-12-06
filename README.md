@@ -156,3 +156,8 @@ Don't commit the token or put it in Vercel's `MEMORYMESH_API_URL`.
 Set the Vercel frontend environment variable `MEMORYMESH_API_URL` to the Render
 backend's HTTPS origin, then redeploy Vercel. The backend's CORS origin list contains
 the production Vercel aliases used in this project.
+
+
+## Current public Vercel demo
+
+The no-cost Vercel site uses a standalone **browser-local demo**, not the Python backend. See [frontend/README.md](frontend/README.md) for honest feature boundaries. All original server-side AI code is preserved for separate local deployment. Do not claim the hosted site uses pretrained NLI/FAISS.
