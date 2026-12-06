@@ -39,10 +39,20 @@ def compare(a, b):
     return {entry["label"].lower(): float(entry["score"]) for entry in result}
 
 def status():
+    if MODE != "ai":
+        return {
+            "mode": MODE,
+            "embedding": None,
+            "nli": None,
+            "loaded": False,
+            "reason": "Free hosting: deterministic rules and lexical retrieval; pretrained models disabled",
+        }
     return {"mode": MODE, "embedding": EMBED, "nli": NLI,
             "loaded": bool(encoder.cache_info().currsize and classifier.cache_info().currsize)}
 
 def warmup():
+    if MODE != "ai":
+        return {"mode": MODE, "message": "Lightweight mode ready; no pretrained models loaded"}
     encoder()
     classifier()
     rank("test", ["test"])

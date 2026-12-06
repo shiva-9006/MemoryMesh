@@ -1,24 +1,21 @@
+# Free demonstration only. No persistent disk, no paid instance, no pretrained model weights.
 services:
   - type: web
-    name: memorymesh-ai-backend
+    name: memorymesh-free-demo
     runtime: python
-    plan: standard
-    buildCommand: pip install -r requirements.txt
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: pip install -r requirements-free.txt
     startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    numInstances: 1
-    disk:
-      name: memorymesh-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
       - key: MEMORY_MODE
-        value: ai
+        value: baseline
       - key: MEMORY_DB
-        value: /var/data/memory.db
+        value: /tmp/memorymesh-demo.db
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: https://memory-mesh-indol.vercel.app,https://memory-mesh-shiva-9006.vercel.app
       - key: MEMORYMESH_WRITE_TOKEN
-        sync: false
+        generateValue: true

@@ -1,0 +1,4 @@
+# Lightweight Render free demo: NO torch, transformers, sentence-transformers or FAISS.
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+networkx>=3,<4
