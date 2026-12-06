@@ -1,0 +1,19 @@
+name: Test baseline memory engine
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install lightweight test requirements
+        run: python -m pip install fastapi httpx networkx pytest
+      - name: Run memory tests without downloading pretrained weights
+        env:
+          MEMORY_MODE: baseline
+        run: python -m pytest -q

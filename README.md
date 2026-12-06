@@ -59,3 +59,71 @@ Use a host with enough RAM for CPU inference. Set `MEMORY_DB` to a persistent vo
 
 ## Submission
 Add your actual demo video URL and measured results here after running the AI models successfully.
+
+
+## Split deployment: Vercel frontend + Render AI backend
+
+The repository now has two deployment targets:
+
+```text
+frontend/index.html      Static Vercel dashboard
+frontend/api/config.js   Small Vercel function exposing only the public backend URL
+frontend/vercel.json     Vercel configuration
+app.py, engine.py, ai.py  FastAPI server and pretrained AI engine on Render
+render.yaml              Render Python service + persistent SQLite disk
+```
+
+### 1. Deploy backend on Render
+
+Go to https://dashboard.render.com/blueprints and import this GitHub repository.
+The `render.yaml` blueprint provisions **a paid Render standard web service and persistent disk**.
+Review pricing before approving. A sufficiently sized paid instance is important for Torch and
+the MiniLM and DeBERTa weights. Model inference is CPU-only and first requests may be slow.
+
+When prompted, set:
+- `FRONTEND_ORIGINS` = your Vercel URL, e.g. `https://memorymesh-frontend.vercel.app` (comma-separate exact origins if more than one).
+- `MEMORYMESH_WRITE_TOKEN` = a long, randomly generated token you will enter into the frontend at demo time.
+
+Render provisions `MEMORY_DB=/var/data/memory.db` and a persistent disk at `/var/data`.
+This ensures SQLite survives deployments and instance restarts. Do not use the free plan for
+persistent production memory: free filesystems are ephemeral, and free memory may not fit the
+models. Once Render is live, note your actual backend `https://...onrender.com` URL.
+Confirm `GET /health`, `GET /docs` and `GET /api/ai` work.
+
+If you already deployed the backend manually, you can instead configure it yourself:
+set build `pip install -r requirements.txt`,
+start `uvicorn app:app --host 0.0.0.0 --port $PORT`,
+plus `MEMORY_MODE=ai`, `FRONTEND_ORIGINS`, and `MEMORYMESH_WRITE_TOKEN`.
+Attach a persistent disk and set `MEMORY_DB` to the database path on it.
+
+### 2. Deploy frontend on Vercel
+
+Open https://vercel.com/new and import this same repository a second time.
+**Set Root Directory to `frontend`**, Framework Preset to **Other**, and leave
+the build command empty. This deploys plain HTML and the tiny `api/config.js` Node function.
+Set a Vercel environment variable **`MEMORYMESH_API_URL`** to your actual **HTTPS**
+Render backend URL (no `/api` suffix). Redeploy after changing the variable.
+
+Go to `https://YOUR-VERCEL-DOMAIN/`, verify the backend status, and paste
+the `MEMORYMESH_WRITE_TOKEN` into the password field to enable write/demo/reset requests.
+
+### 3. CORS and cross-origin connectivity
+
+The backend allows only origins listed in `FRONTEND_ORIGINS`. If you use Vercel
+Preview URLs, add their **exact origins** to this value (comma-separated) and
+redeploy Render. CORS is not authentication; the optional token protects write endpoints.
+Queries and memory graph data remain publicly readable, so **only upload synthetic facts**.
+
+### 4. Local development
+
+For local backend on port 8000 run `python -m uvicorn app:app --reload`.
+For the Vercel frontend you can run `vercel dev` from `frontend/` after installing
+the Vercel CLI and configuring `MEMORYMESH_API_URL`. The frontend's
+`/api/config` requires Vercel's dev server (opening the HTML directly won't supply it).
+
+### Limitations and costs
+- Render Blueprint **plan: standard** and disk cost money; review prices in Render.
+- First model downloads and CPU inference may be slow. This is not yet load-tested.
+- SQLite on a disk is single-instance and is not multi-region replicated.
+- The API permits public read access; token-gated writes are suitable only for a controlled synthetic demo.
+- A deployed frontend is not a proof that pretrained AI inference works: test the full demo before submitting.

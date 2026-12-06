@@ -11,3 +11,5 @@ models/
 *.safetensors
 *.pt
 *.pth
+
+.vercel/

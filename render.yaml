@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: memorymesh-ai-backend
+    runtime: python
+    plan: standard
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    numInstances: 1
+    disk:
+      name: memorymesh-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: MEMORY_MODE
+        value: ai
+      - key: MEMORY_DB
+        value: /var/data/memory.db
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: MEMORYMESH_WRITE_TOKEN
+        sync: false
